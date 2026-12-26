@@ -30,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix `secret-scan.sh` (repository and template) analysing only the first `git commit` on a command line, so `git commit -m a && git commit -am b` committed a modified tracked file unscanned; every `git commit` on the line is now scanned in the directory and repository it runs in (a `cd` undone by `popd` or the end of a `( ... )` is not carried over), a commit's own message is not read as commands, and a file that two commits would contain is reported once
 - Fix `harness-check.sh` reading a hooks group that lists `"hooks"` before `"matcher"` as a group without a matcher, so a gate scoped to `Write` passed `hook-reg-secret-scan`; it now follows the structure of `settings.json` in any key order and line layout
 - Fix the `harness-check.sh` secret scan cutting its matches to 600 lines before it dropped the skipped paths, so matches in Markdown or lock files could hide a match in source and print PASS; the cap now counts only lines in scanned paths, and reaching it is a WARN that says the rest were not examined
-- Fix `/sync-docs`, `/add-reference-doc`, and `/init-project` asking for facts their closed report formats had no place for (a check that did not run, an unavailable checker, a Stop gate that already fails, a kept test runner), which a model that follows the format literally drops
+- Fix `/sync-docs`, `/add-reference-doc`, and `/init-project` asking for facts their closed report formats had no place for (a check that did not run, an unavailable checker, a Stop gate that already fails or whose check did not run, a kept test runner), which a model that follows the format literally drops
 - Fix the README saying that the doc-sync-checker agent inherits the session model (it pins `model: sonnet`) and that `/sync-docs` always runs on Sonnet: the command's pin applies when the user runs it, and when Claude starts it only the agent runs on Sonnet
 
 ## [3.1.0] - 2026-11-22
@@ -361,7 +361,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `secret-scan.sh`(저장소와 템플릿)가 명령줄의 첫 번째 `git commit`만 분석해 `git commit -m a && git commit -am b`에서 수정된 tracked 파일이 검사 없이 커밋되던 문제 수정: 줄에 있는 모든 `git commit`을 각자 실행되는 디렉터리와 저장소에서 검사하고(`popd`나 `( ... )`의 끝에서 되돌아간 `cd`는 이어 가지 않음), 커밋 자신의 메시지는 명령으로 읽지 않으며, 두 커밋에 함께 들어갈 파일은 한 번만 보고
 - `harness-check.sh`가 `"hooks"`를 `"matcher"`보다 먼저 쓴 hooks 그룹을 matcher 없는 그룹으로 읽어 `Write`로 한정한 게이트가 `hook-reg-secret-scan`을 통과하던 문제 수정: 키 순서와 줄 배치에 상관없이 `settings.json`의 구조를 따라 읽음
 - `harness-check.sh`의 시크릿 검사가 건너뛸 경로를 거르기 전에 일치 줄을 600줄로 잘라 Markdown이나 lock 파일의 일치가 소스의 일치를 가리고 PASS를 출력하던 문제 수정: 상한은 검사 대상 경로의 줄만 세고, 상한에 닿으면 나머지를 검사하지 않았다는 WARN을 출력
-- `/sync-docs`, `/add-reference-doc`, `/init-project`가 닫힌 보고 형식에 자리가 없는 사실(실행되지 않은 검사, 쓸 수 없는 검사기, 이미 실패하는 Stop 게이트, 유지한 테스트 러너)을 보고하라고 요구해, 형식을 문자 그대로 따르는 모델이 그 사실을 빠뜨리던 문제 수정
+- `/sync-docs`, `/add-reference-doc`, `/init-project`가 닫힌 보고 형식에 자리가 없는 사실(실행되지 않은 검사, 쓸 수 없는 검사기, 이미 실패하거나 검사를 실행하지 못한 Stop 게이트, 유지한 테스트 러너)을 보고하라고 요구해, 형식을 문자 그대로 따르는 모델이 그 사실을 빠뜨리던 문제 수정
 - doc-sync-checker 에이전트가 세션 모델을 상속한다는 README 설명(실제로는 `model: sonnet` 고정)과 `/sync-docs`가 항상 Sonnet으로 실행된다는 설명 수정: 커맨드의 고정 값은 사용자가 실행할 때 적용되고, Claude가 시작하면 에이전트만 Sonnet으로 실행됨
 
 ## [3.1.0] - 2026-11-22
