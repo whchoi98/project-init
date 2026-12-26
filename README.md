@@ -67,7 +67,7 @@ See [docs/architecture.md](docs/architecture.md) for the full architecture docum
 
 ## Prerequisites
 
-- Claude Code CLI (latest version; Opus 5.5 needs Claude Code 2.1.280 or later, Sonnet 5.5 2.1.284, Haiku 5.5 2.1.293, Fable 5.2 2.1.321, the optional `maxEffortLevel` setting 2.1.267, and the optional `CLAUDE_CODE_SUBAGENT_EFFORT` variable 2.1.315)
+- Claude Code CLI (latest version; Opus 5.6 and Sonnet 5.6 need Claude Code 2.1.354 or later, Opus 5.5 2.1.280, Haiku 5.5 2.1.293, Fable 5.2 2.1.321, the optional `maxEffortLevel` setting 2.1.267, and the optional `CLAUDE_CODE_SUBAGENT_EFFORT` variable 2.1.315)
 - Git
 - Python 3 (the generated hooks and the bundled checks use it; without it the secret gate lets commits through with a warning)
 
@@ -303,7 +303,7 @@ Detects what needs migrating with `harness-check.sh --contract-only`, backs up `
 | Type | Name | Invocation | Role |
 |------|------|-----------|------|
 | Skill | `project-scaffolder` | Auto-referenced by Claude | Project structure patterns and conventions |
-| Agent | `doc-sync-checker` | Launched once by `/sync-docs` for larger projects (inherits the session model, `effort: medium`) | Documentation gap analysis, quality scoring, anti-pattern detection |
+| Agent | `doc-sync-checker` | Launched once by `/sync-docs` for larger projects (pins `model: sonnet`, `effort: medium`) | Documentation gap analysis, quality scoring, anti-pattern detection |
 
 ## Project Structure
 
@@ -516,7 +516,7 @@ The suite needs bash, git, and python3. [CONTRIBUTING.md](CONTRIBUTING.md) lists
 
 **`doc-sync-checker` agent timeout**
 - `/sync-docs` launches the agent only for projects with more than about ten CLAUDE.md and documentation files; smaller projects are audited inline
-- `/sync-docs` and the agent both pin `model: sonnet`, and the agent runs at `effort: medium`, so a sync runs on Sonnet whatever the session uses. On Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry, and Claude Platform on AWS, `sonnet` resolves to an older Sonnet; set `ANTHROPIC_DEFAULT_SONNET_MODEL` there to run Sonnet 5.5. The pin overrides `CLAUDE_CODE_SUBAGENT_MODEL` unless `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` is `1`
+- `/sync-docs` and the agent both pin `model: sonnet`, and the agent runs at `effort: medium`, so a sync you start runs on Sonnet whatever the session uses. When Claude starts `/sync-docs` itself, the command keeps the session's model and only the agent runs on Sonnet. From Claude Code 2.1.354, `sonnet` resolves to Sonnet 5.6. An earlier version, an Amazon Bedrock region that keeps an older model, or a Claude apps gateway can resolve it to an older Sonnet; set `ANTHROPIC_DEFAULT_SONNET_MODEL` there to run Sonnet 5.6. The agent's pin overrides `CLAUDE_CODE_SUBAGENT_MODEL` unless `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` is `1`
 
 ## Contributing
 
@@ -608,7 +608,7 @@ project-init은 **하네스 엔지니어링 자동화 도구**입니다. Claude 
 
 ## 사전 요구 사항
 
-- Claude Code CLI (최신 버전. Opus 5.5는 Claude Code 2.1.280 이상, Sonnet 5.5는 2.1.284 이상, Haiku 5.5는 2.1.293 이상, Fable 5.2는 2.1.321 이상, 선택 설정 `maxEffortLevel`은 2.1.267 이상, 선택 변수 `CLAUDE_CODE_SUBAGENT_EFFORT`는 2.1.315 이상 필요)
+- Claude Code CLI (최신 버전. Opus 5.6과 Sonnet 5.6은 Claude Code 2.1.354 이상, Opus 5.5는 2.1.280 이상, Haiku 5.5는 2.1.293 이상, Fable 5.2는 2.1.321 이상, 선택 설정 `maxEffortLevel`은 2.1.267 이상, 선택 변수 `CLAUDE_CODE_SUBAGENT_EFFORT`는 2.1.315 이상 필요)
 - Git
 - Python 3 (생성되는 훅과 번들 검사가 사용합니다. 없으면 시크릿 게이트가 경고와 함께 커밋을 통과시킵니다)
 
@@ -844,7 +844,7 @@ git 태그와 커밋 히스토리를 분석하여 Keep a Changelog 및 Semantic 
 | 유형 | 이름 | 호출 방식 | 역할 |
 |------|------|----------|------|
 | 스킬 | `project-scaffolder` | Claude가 대화 중 자동 참조 | 프로젝트 구조 패턴과 컨벤션 지식 |
-| 에이전트 | `doc-sync-checker` | 규모가 큰 프로젝트에서 `/sync-docs`가 한 번 실행 (세션 모델 상속, `effort: medium`) | 문서 갭 분석, 품질 점수 평가, 안티패턴 감지 |
+| 에이전트 | `doc-sync-checker` | 규모가 큰 프로젝트에서 `/sync-docs`가 한 번 실행 (`model: sonnet` 고정, `effort: medium`) | 문서 갭 분석, 품질 점수 평가, 안티패턴 감지 |
 
 ## 프로젝트 구조
 
@@ -1057,7 +1057,7 @@ bash tests/run-all.sh hooks
 
 **`doc-sync-checker` 에이전트 타임아웃**
 - `/sync-docs`는 CLAUDE.md와 문서 파일이 대략 10개를 넘는 프로젝트에서만 에이전트를 실행하고 더 작은 프로젝트는 직접 감사합니다
-- `/sync-docs`와 에이전트는 모두 `model: sonnet`을 고정하고 에이전트는 `effort: medium`으로 실행되므로, 세션 모델과 무관하게 동기화는 Sonnet으로 실행됩니다. Amazon Bedrock, Google Cloud의 Agent Platform, Microsoft Foundry, Claude Platform on AWS에서는 `sonnet`이 이전 Sonnet으로 해석되므로, Sonnet 5.5로 실행하려면 `ANTHROPIC_DEFAULT_SONNET_MODEL`을 설정합니다. 이 고정 값은 `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`가 `1`이 아니면 `CLAUDE_CODE_SUBAGENT_MODEL`보다 우선합니다
+- `/sync-docs`와 에이전트는 모두 `model: sonnet`을 고정하고 에이전트는 `effort: medium`으로 실행되므로, 사용자가 시작한 동기화는 세션 모델과 무관하게 Sonnet으로 실행됩니다. Claude가 `/sync-docs`를 직접 시작하면 커맨드는 세션 모델을 유지하고 에이전트만 Sonnet으로 실행됩니다. Claude Code 2.1.354부터 `sonnet`은 Sonnet 5.6으로 해석됩니다. 그 이전 버전, 이전 모델을 유지하는 Amazon Bedrock 리전, Claude apps gateway에서는 이전 Sonnet으로 해석될 수 있으므로, Sonnet 5.6으로 실행하려면 `ANTHROPIC_DEFAULT_SONNET_MODEL`을 설정합니다. 에이전트의 고정 값은 `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`가 `1`이 아니면 `CLAUDE_CODE_SUBAGENT_MODEL`보다 우선합니다
 
 ## 기여 방법
 

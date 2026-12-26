@@ -106,7 +106,7 @@ Then run the writing-style-guide's `## Prose Check` on the sentences this sync w
 
 ## Report
 
-Take the Before scores from the audit report. For After, re-score only the files you changed, with the same SKILL.md rubric; an unchanged file shows its Before score once. Keep the report to these sections, one line per item; the values are illustrative.
+Take the Before scores from the audit report. For After, re-score only the files you changed, with the same SKILL.md rubric; an unchanged file shows its Before score once. Keep the report to these sections, one line per item; the values are illustrative. Changes Made names every file you changed. Remaining Gaps also names every audit section, check, or edit that failed or did not run and every value you assumed, because the user acts on this report without rereading the documents.
 
 ```
 ## Sync Report
@@ -150,4 +150,5 @@ Take the Before scores from the audit report. For After, re-score only the files
 ### Remaining Gaps
 - src/utils/ has no CLAUDE.md (helper functions only; nothing the code does not show)
 - README.md: <!-- TODO: maintainer --> placeholder
+- Runbook Coverage: missing from the agent's report; audited inline
 ```

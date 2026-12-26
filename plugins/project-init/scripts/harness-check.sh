@@ -1096,9 +1096,10 @@ check_compat() {
 
     while IFS="$US" read -r f v; do
         [ -n "$v" ] || continue
-        # 4.x and earlier, the 5.0 IDs that Opus 5.5, Sonnet 5.5, and Fable 5.1 superseded, and
-        # Fable 5.1, which Fable 5.2 superseded
-        if printf '%s' "$v" | grep -qE 'claude-3([-.]|$)|claude-[a-z]+-4([-.@]|$)|claude-(opus|sonnet|fable)-5($|\[|@|:|-v[0-9]|-[0-9]{8})|claude-fable-5-1($|\[|@|:|-v[0-9]|-[0-9]{8})'; then
+        # 4.x and earlier, the 5.0 IDs, Fable 5.1 (superseded by Fable 5.2), and Sonnet 5.5 (by
+        # Sonnet 5.6). Opus 5.5 is not listed, because that pin can be deliberate: Opus 5.6 requires
+        # data retention by default, and fast mode on the Anthropic API still runs on Opus 5.5
+        if printf '%s' "$v" | grep -qE 'claude-3([-.]|$)|claude-[a-z]+-4([-.@]|$)|claude-(opus|sonnet|fable)-5($|\[|@|:|-v[0-9]|-[0-9]{8})|claude-(fable-5-1|sonnet-5-5)($|\[|@|:|-v[0-9]|-[0-9]{8})'; then
             old="$old$f ($v)$NL"
             continue
         fi

@@ -129,7 +129,7 @@ else
     pass ".env.example template: no CLAUDE_NOTIFY_WEBHOOK (notify.sh never reads .env)"
 fi
 
-# --- Claude 5.5 family and Fable 5.2: the subagent-model option and the verification contract ---
+# --- Opus 5.6, Sonnet 5.6, Haiku 5.5, and Fable 5.2: the subagent-model option and the verification contract ---
 
 PC_SUBAGENT=$(sed -n '/^## Optional: Subagent Model$/,/^## /p' "$PC_REFS/settings-json-template.md" 2>/dev/null || true)
 assert_contains "settings template: Optional: Subagent Model names the variable" "$PC_SUBAGENT" "CLAUDE_CODE_SUBAGENT_MODEL"
@@ -159,12 +159,13 @@ assert_contains "CLAUDE.md template: a check that failed to start does not count
 PC_TESTALL=$(sed -n '/^### Test All Command$/,/^### /p' "$PC_REFS/skills-templates.md" 2>/dev/null || true)
 assert_contains "/test-all template: a suite that could not start is reported as not run" "$PC_TESTALL" "report it as not run"
 PC_RULES=$(sed -n '/^### Writing commands/,/^### Paths/p' "$PC_PLUGIN/CLAUDE.md" 2>/dev/null || true)
-assert_contains "plugin rules: consumer models include Sonnet 5.5" "$PC_RULES" "Sonnet 5.5"
+assert_contains "plugin rules: consumer models include Opus 5.6" "$PC_RULES" "Opus 5.6"
+assert_contains "plugin rules: consumer models include Sonnet 5.6" "$PC_RULES" "Sonnet 5.6"
 assert_contains "plugin rules: consumer models include Haiku 5.5" "$PC_RULES" "Haiku 5.5"
 assert_contains "plugin rules: consumer models include Fable 5.2" "$PC_RULES" "Fable 5.2"
 assert_contains "plugin rules: the subagent model option cites its settings section" "$PC_RULES" "## Optional: Subagent Model"
-if grep -qE 'Sonnet 5 or Haiku 4\.5|Opus 5 models over-verify' <<< "$PC_RULES"; then
-    fail "plugin rules: no stale model set or Opus 5 reason" "found 'Sonnet 5 or Haiku 4.5' or 'Opus 5 models over-verify'"
+if grep -qE 'Sonnet 5([^.]|\.5|$)|Opus 5 models over-verify' <<< "$PC_RULES"; then
+    fail "plugin rules: no stale model set or Opus 5 reason" "found Sonnet 5, Sonnet 5.5, or 'Opus 5 models over-verify'"
 else
     pass "plugin rules: no stale model set or Opus 5 reason"
 fi
@@ -199,9 +200,22 @@ pc_model() {
          fm && /^model:/ { sub(/^model:[[:space:]]*/, ""); print; found = 1 }
          END { if (!found) print "none" }' "$1" 2>/dev/null || echo "none"
 }
+# A closed report format needs a slot for everything the prompt asks to report: Opus 5.6 and Sonnet 5.6
+# follow the format literally, so a fact without a slot is dropped.
+PC_SYNC_REPORT=$(sed -n '/^## Report$/,$p' "$PC_PLUGIN/commands/sync-docs.md" 2>/dev/null || true)
+assert_contains "sync-docs: the report has a place for a check that did not run" "$PC_SYNC_REPORT" "failed or did not run"
+PC_REF_REPORT=$(sed -n '/^## Report$/,$p' "$PC_PLUGIN/commands/add-reference-doc.md" 2>/dev/null || true)
+assert_contains "add-reference-doc: the report has a place for an unavailable checker" "$PC_REF_REPORT" "checker unavailable"
+PC_INIT_SUMMARY=$(sed -n '/^## Summary$/,$p' "$PC_PLUGIN/commands/init-project.md" 2>/dev/null || true)
+assert_contains "init-project: the summary has a place for a Stop gate that already fails" "$PC_INIT_SUMMARY" "already failing"
+assert_contains "init-project: the summary has a place for a kept test runner" "$PC_INIT_SUMMARY" "does not run the generated harness tests"
+
 assert_eq "sync-docs: the command runs on Sonnet" "sonnet" "$(pc_model "$PC_PLUGIN/commands/sync-docs.md")"
 assert_eq "sync-docs: the doc-sync-checker agent pins the same model as the command" \
     "$(pc_model "$PC_PLUGIN/commands/sync-docs.md")" "$(pc_model "$PC_PLUGIN/agents/doc-sync-checker.md")"
+PC_README_AGENT=$(grep -F '| `doc-sync-checker` |' README.md 2>/dev/null || true)
+assert_eq "README: both language halves say which model the doc-sync-checker agent pins" "2" \
+    "$(grep -cF '`model: sonnet`' <<< "$PC_README_AGENT" || true)"
 
 # --- README rules: an existing README keeps its language and its section order, and the three
 # commands that update one agree with the template's Update Rules ---

@@ -212,10 +212,10 @@ End with this report and nothing longer; list each path once, under the first he
 ```text
 Created:  <path>, ...
 Adapted:  <path> (<what was adapted>), ...          e.g. .claude/hooks/check-doc-sync.sh (SOURCE_ROOTS="app lib")
-Kept:     <path> (existing, kept), ...
+Kept:     <path> (existing, kept), ...                e.g. tests/run-all.sh (existing, kept; does not run the generated harness tests)
 Skipped:  <component or path> (<reason>), ...       e.g. security-auditor (not selected), docs/api-reference.md (no API detected)
 TODO:     <path>: <what to fill in>, ...
-Checks:   tests <passed>/<total>; contract check <clean | findings>; JSON <valid | unavailable>; bilingual check <clean | findings | pre-existing: <file>:<line>, ... | unavailable>
+Checks:   tests <passed>/<total>; contract check <clean | findings>; JSON <valid | unavailable>; bilingual check <clean | findings | pre-existing: <file>:<line>, ... | unavailable>; Stop gate <passes | already failing: `<VERIFY_CMD>` | not generated>
 Git:      <initialized and committed <short sha> (generated files only; left untracked: <pre-existing top-level paths>, review and `git add` them yourself) | existing repository: review `git status` and commit when ready | skipped>; commit-msg hook <installed | not installed: add `<line install-hooks.sh printed>` to <hook manager or existing hook>>
 MCP:      <`claude mcp add --scope project ...` suggestions for detected integrations | none>
 
