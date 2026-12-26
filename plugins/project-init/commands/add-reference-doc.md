@@ -48,6 +48,7 @@ Added reference docs:
 Updated:
   - docs/reference/INDEX.md
   - CLAUDE.md (## Implementation References)
+Bilingual check: <clean | checker unavailable>
 
 Next: fill in the TODO sections in each new file.
 ```
