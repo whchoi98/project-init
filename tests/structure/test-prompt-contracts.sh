@@ -208,6 +208,8 @@ PC_REF_REPORT=$(sed -n '/^## Report$/,$p' "$PC_PLUGIN/commands/add-reference-doc
 assert_contains "add-reference-doc: the report has a place for an unavailable checker" "$PC_REF_REPORT" "checker unavailable"
 PC_INIT_SUMMARY=$(sed -n '/^## Summary$/,$p' "$PC_PLUGIN/commands/init-project.md" 2>/dev/null || true)
 assert_contains "init-project: the summary has a place for a Stop gate that already fails" "$PC_INIT_SUMMARY" "already failing"
+# VERIFY_CMD is a project command outside allowed-tools, so its permission prompt can be denied.
+assert_contains "init-project: the summary has a place for a Stop gate check that did not run" "$PC_INIT_SUMMARY" "| not run: <reason> | not generated>"
 assert_contains "init-project: the summary has a place for a kept test runner" "$PC_INIT_SUMMARY" "does not run the generated harness tests"
 
 assert_eq "sync-docs: the command runs on Sonnet" "sonnet" "$(pc_model "$PC_PLUGIN/commands/sync-docs.md")"

@@ -195,7 +195,7 @@ Run these in order.
    - A test or contract failure caused by a kept pre-v2.3 hook or an older settings.json registration: leave the generated tests and those registrations as they are, because `/project-init:migrate-hooks` migrates them with a backup. Put it first in Next.
    - A failure in any other file of the user's: do not edit it to make a check pass.
 
-   If verify-on-stop.sh was generated, run its `VERIFY_CMD` once; if it already fails on the current code, say so in the summary, because the gate hands that failure back after every turn that changes the tree.
+   If verify-on-stop.sh was generated, run its `VERIFY_CMD` once; if it already fails on the current code, say so in the summary, because the gate hands that failure back after every turn that changes the tree. If the command did not run, for example because its permission prompt was denied or a tool is missing, report it as not run with the reason, never as passing.
 
 3. Git, only as the user answered:
    - **New repository** (no `.git/` before this run): `git init`, then `bash scripts/install-hooks.sh`, then `git add` with the paths this run created, then `git commit -m "chore: initialize Claude Code project structure"`. Name the paths instead of `git add -A`, which would also stage anything else in the directory, such as a `.env`.
@@ -215,7 +215,7 @@ Adapted:  <path> (<what was adapted>), ...          e.g. .claude/hooks/check-doc
 Kept:     <path> (existing, kept), ...                e.g. tests/run-all.sh (existing, kept; does not run the generated harness tests)
 Skipped:  <component or path> (<reason>), ...       e.g. security-auditor (not selected), docs/api-reference.md (no API detected)
 TODO:     <path>: <what to fill in>, ...
-Checks:   tests <passed>/<total>; contract check <clean | findings>; JSON <valid | unavailable>; bilingual check <clean | findings | pre-existing: <file>:<line>, ... | unavailable>; Stop gate <passes | already failing: `<VERIFY_CMD>` | not generated>
+Checks:   tests <passed>/<total>; contract check <clean | findings>; JSON <valid | unavailable>; bilingual check <clean | findings | pre-existing: <file>:<line>, ... | unavailable>; Stop gate <passes | already failing: `<VERIFY_CMD>` | not run: <reason> | not generated>
 Git:      <initialized and committed <short sha> (generated files only; left untracked: <pre-existing top-level paths>, review and `git add` them yourself) | existing repository: review `git status` and commit when ready | skipped>; commit-msg hook <installed | not installed: add `<line install-hooks.sh printed>` to <hook manager or existing hook>>
 MCP:      <`claude mcp add --scope project ...` suggestions for detected integrations | none>
 
